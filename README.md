@@ -13,6 +13,8 @@ Bộ cài cho **Open edX Verawood / Tutor 22** (chế độ `tutor dev`):
 
 ## Cài đặt nhanh
 
+> Lần đầu cài, làm theo [HUONG_DAN_CAI_DAT_MAY_AO.md](HUONG_DAN_CAI_DAT_MAY_AO.md).
+
 Trên máy ảo đã chạy được `tutor dev` (user `ubuntu`). **Chụp snapshot máy ảo trước khi cài.**
 
 ```bash
@@ -25,7 +27,7 @@ bash ~/cusc-openedx/scripts/cai_dat.sh --khoa-test
 - Chạy lại nhiều lần không sao. Script **không xóa** file nào; file bị ghi đè được sao lưu vào `~/cusc_sao_luu_<ngày giờ>/`.
 - Repo đang để **Public**: ai có link đều clone được, không cần đăng nhập. Nếu chuyển sang Private, `git clone` sẽ hỏi tài khoản GitHub và **Personal access token** (không phải mật khẩu GitHub).
 
-Sau khi chạy xong, làm tiếp 3 việc tay trong [docs/HD_CAI_DAT.md](docs/HD_CAI_DAT.md): tạo tài khoản Giáo vụ, bật camera trên trình duyệt, test luồng.
+**Hướng dẫn từng bước trên máy ảo (đọc trước khi cài): [HUONG_DAN_CAI_DAT_MAY_AO.md](HUONG_DAN_CAI_DAT_MAY_AO.md)**: kiểm tra máy, snapshot, cài, tài khoản Giáo vụ, bật camera, kiểm thử, lỗi thường gặp.
 
 ## Cấu trúc repo
 
@@ -36,7 +38,7 @@ cusc-idv/                plugin Django xác thực CCCD (cài pip -e trong conta
 tutor-plugins/           cusc_certificate.py, cusc_idv.yml (chép vào `tutor plugins printroot`)
 phoi/                    ảnh phôi CUSC 2026, template HTML chứng chỉ, vị trí ô, ảnh mẫu kết quả
 scripts/                 cai_dat.sh (cài tự động) và các script Django shell nó gọi
-docs/                    hướng dẫn: bản ngắn (HD_CAI_DAT.md) và bản làm tay đầy đủ
+docs/                    bản làm tay đầy đủ (dán từng file code, không dùng script)
 ```
 
 ## Cập nhật khi repo có bản mới

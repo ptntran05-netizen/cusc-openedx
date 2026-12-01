@@ -146,7 +146,7 @@ PY
 buoc "Giao dien MFE: chuyen trang xac minh cu + khung Xac thuc danh tinh (neu co ~/micro-frontend)"
 SUA_MFE=""
 if [ -f "$HOME/micro-frontend/frontend-app-account/src/index.jsx" ] && tutor mounts list | grep -q frontend-app-account; then
-  python3 "$REPO/scripts/patch_mfe_account.py" || echo "  (bo qua patch MFE Account, xem docs/HD_CAI_DAT.md)"
+  python3 "$REPO/scripts/patch_mfe_account.py" || echo "  (bo qua patch MFE Account, xem HUONG_DAN_CAI_DAT_MAY_AO.md, Phan 9)"
 fi
 python3 "$REPO/cusc-idv/trien-khai/mfe/patch_mfe_idv.py" | tee /tmp/cusc_patch_mfe.txt
 SUA_MFE="$(sed -n 's/^TIEP THEO: tutor dev restart //p' /tmp/cusc_patch_mfe.txt)"
@@ -166,11 +166,11 @@ done
 cat <<EOF
 
 =====================================================================
- XONG. Con lai lam tay (xem docs/HD_CAI_DAT.md):
-  1. Tao tai khoan Giao vu:  tutor dev do createuser giaovu1 giaovu1@example.com
-                             tutor dev exec lms ./manage.py lms cusc_idv_giaovu add giaovu1
-  2. Bat camera tren trinh duyet cua may test (chrome://flags, Insecure origins treated as secure)
-  3. Test toan bo luong (docs/HD_CAI_DAT.md, muc Kiem thu)
+ XONG. Con lai lam tay (xem HUONG_DAN_CAI_DAT_MAY_AO.md):
+  1. Tao tai khoan Giao vu (Phan 4):  tutor dev do createuser giaovu1 giaovu1@example.com
+                                      tutor dev exec lms ./manage.py lms cusc_idv_giaovu add giaovu1
+  2. Bat camera tren trinh duyet cua may test (Phan 5: chrome://flags, Insecure origins treated as secure)
+  3. Test toan bo luong (Phan 6)
  Sao luu file cu (neu co): $SAO_LUU
  Snapshot goi y: CUSC_IDV_ChungChi_OK
 =====================================================================

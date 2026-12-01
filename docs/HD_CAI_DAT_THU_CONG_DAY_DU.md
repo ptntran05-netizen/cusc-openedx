@@ -1,4 +1,4 @@
-> **Bản làm tay đầy đủ** (dán từng file code). Cài bằng repo thì dùng [HD_CAI_DAT.md](HD_CAI_DAT.md). Bản này tạo code ở `~/cusc-idv` (mount `/mnt/cusc-idv`) thay vì `~/cusc-openedx`; mã nguồn trong bản này giống hệt mã trong repo.
+> **Bản làm tay đầy đủ** (dán từng file code). Cài bằng repo thì dùng [HUONG_DAN_CAI_DAT_MAY_AO.md](../HUONG_DAN_CAI_DAT_MAY_AO.md). Bản này tạo code ở `~/cusc-idv` (mount `/mnt/cusc-idv`) thay vì `~/cusc-openedx`; mã nguồn trong bản này giống hệt mã trong repo.
 
 # HƯỚNG DẪN CÀI ĐẶT CHỨNG THỰC DANH TÍNH (CCCD) VÀ CHỨNG CHỈ CUSC
 
