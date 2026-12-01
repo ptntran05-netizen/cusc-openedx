@@ -1,0 +1,67 @@
+{% extends "cusc_idv/review_base.html" %}
+{% block title %}Danh sách hồ sơ CCCD{% endblock %}
+{% block extra_css %}
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--c-line);
+         text-decoration: none; color: var(--c-text); font-weight: 600; font-size: 14px; }
+  .tab.active { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+  .tab .n { opacity: .7; margin-left: 4px; }
+  .search { display: flex; gap: 8px; margin-bottom: 14px; }
+  .search input { flex: 1; padding: 10px 12px; border: 1px solid #cfd6e0; border-radius: 10px; font-size: 15px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--c-line); font-size: 14px; }
+  th { color: var(--c-muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .3px; }
+  tbody tr { cursor: pointer; }
+  tbody tr:hover { background: #f6f8fb; }
+  .empty { text-align: center; color: var(--c-muted); padding: 30px 0; }
+  .pager { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 12px; color: var(--c-muted); }
+  @media (max-width: 760px) { .hide-sm { display: none; } }
+{% endblock %}
+{% block content %}
+  <h1>Hồ sơ xác thực danh tính</h1>
+  <p class="sub">Đối chiếu ảnh chân dung với ảnh trên CCCD, sau đó duyệt hoặc từ chối.</p>
+
+  <div class="tabs">
+    {% for t in tabs %}
+      <a class="tab {% if t.active %}active{% endif %}" href="?tt={{ t.key }}{% if q %}&q={{ q|urlencode }}{% endif %}">{{ t.label }}<span class="n">({{ t.count }})</span></a>
+    {% endfor %}
+  </div>
+
+  <form class="search" method="get">
+    <input type="hidden" name="tt" value="{{ tab }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Tìm theo mã hồ sơ (HS-000016), mã tài khoản (u000092), tên đăng nhập, email, họ tên, số CCCD, số điện thoại">
+    <button class="btn btn-primary" type="submit">Tìm</button>
+  </form>
+
+  <div class="card" style="padding:6px 14px">
+    <table>
+      <thead><tr>
+        <th>Mã hồ sơ</th><th>Học viên</th><th>Họ tên trên CCCD</th><th class="hide-sm">Số CCCD</th>
+        <th class="hide-sm">Ngày gửi</th><th>Trạng thái</th><th class="hide-sm">Người duyệt</th>
+      </tr></thead>
+      <tbody>
+        {% for r in rows %}
+          <tr onclick="location.href='{% url 'cusc_idv:review_detail' r.obj.pk %}'">
+            <td>{{ r.obj.ma_ho_so }}</td>
+            <td><a href="{% url 'cusc_idv:review_detail' r.obj.pk %}">{{ r.obj.user.username }}</a></td>
+            <td>{{ r.obj.full_name }}</td>
+            <td class="hide-sm">{{ r.masked }}</td>
+            <td class="hide-sm">{{ r.created }}</td>
+            <td><span class="badge st-{{ r.obj.status }}">{{ r.obj.get_status_display }}</span></td>
+            <td class="hide-sm">{{ r.reviewer|default:"—" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="empty">Không có hồ sơ nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if page.paginator.num_pages > 1 %}
+    <div class="pager">
+      {% if page.has_previous %}<a class="btn" href="?tt={{ tab }}&q={{ q|urlencode }}&trang={{ page.previous_page_number }}">← Trước</a>{% endif %}
+      <span>Trang {{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}<a class="btn" href="?tt={{ tab }}&q={{ q|urlencode }}&trang={{ page.next_page_number }}">Sau →</a>{% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

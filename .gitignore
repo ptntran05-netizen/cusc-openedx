@@ -1,0 +1,20 @@
+# Thu vien cai luc chay (zxing-cpp nam o cusc-idv/vendor, cai bang scripts/cai_dat.sh)
+cusc-idv/vendor/
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+# Sao luu do cac script tao ra
+*.bak
+*.bak-*
+cusc_sao_luu_*/
+# KHONG BAO GIO dua len GitHub: anh CCCD, du lieu hoc vien, CSDL, mat khau
+cusc_idv_private/
+*.sql
+*.sqlite3
+*.env
+.env*
+config.yml
+secrets*

@@ -1,0 +1,39 @@
+name: cusc_idv
+version: 0.5.0
+
+patches:
+  openedx-lms-development-settings: |
+    # ---- CUSC IDV: bat buoc xac minh danh tinh truoc khi cap chung chi ----
+    FEATURES["ENABLE_CERTIFICATES_IDV_REQUIREMENT"] = True
+    ENABLE_CERTIFICATES_IDV_REQUIREMENT = True
+    # Cong them vao cau hinh filter san co (KHONG ghi de cau hinh cua plugin khac, vd cusc_certificate)
+    OPEN_EDX_FILTERS_CONFIG = globals().get("OPEN_EDX_FILTERS_CONFIG") or {}
+    _cusc_idv_f = OPEN_EDX_FILTERS_CONFIG.setdefault("org.openedx.learning.certificate.creation.requested.v1", {})
+    _cusc_idv_f["fail_silently"] = False
+    _cusc_idv_f["pipeline"] = list(_cusc_idv_f.get("pipeline") or [])
+    if "cusc_idv.filters.RequireIdentityVerification" not in _cusc_idv_f["pipeline"]:
+        _cusc_idv_f["pipeline"].append("cusc_idv.filters.RequireIdentityVerification")
+    for _cusc_idv_m in ["cusc_idv.middleware.AdminVietnamTimezoneMiddleware",
+                        "cusc_idv.middleware.BlockLegacyIdVerificationMiddleware"]:
+        if _cusc_idv_m not in MIDDLEWARE:
+            MIDDLEWARE.append(_cusc_idv_m)
+    CUSC_IDV_MAX_SUBMISSIONS_PER_DAY = 3
+    CUSC_IDV_REQUIRE_QR = True
+
+  openedx-lms-production-settings: |
+    # ---- CUSC IDV: bat buoc xac minh danh tinh truoc khi cap chung chi ----
+    FEATURES["ENABLE_CERTIFICATES_IDV_REQUIREMENT"] = True
+    ENABLE_CERTIFICATES_IDV_REQUIREMENT = True
+    # Cong them vao cau hinh filter san co (KHONG ghi de cau hinh cua plugin khac, vd cusc_certificate)
+    OPEN_EDX_FILTERS_CONFIG = globals().get("OPEN_EDX_FILTERS_CONFIG") or {}
+    _cusc_idv_f = OPEN_EDX_FILTERS_CONFIG.setdefault("org.openedx.learning.certificate.creation.requested.v1", {})
+    _cusc_idv_f["fail_silently"] = False
+    _cusc_idv_f["pipeline"] = list(_cusc_idv_f.get("pipeline") or [])
+    if "cusc_idv.filters.RequireIdentityVerification" not in _cusc_idv_f["pipeline"]:
+        _cusc_idv_f["pipeline"].append("cusc_idv.filters.RequireIdentityVerification")
+    for _cusc_idv_m in ["cusc_idv.middleware.AdminVietnamTimezoneMiddleware",
+                        "cusc_idv.middleware.BlockLegacyIdVerificationMiddleware"]:
+        if _cusc_idv_m not in MIDDLEWARE:
+            MIDDLEWARE.append(_cusc_idv_m)
+    CUSC_IDV_MAX_SUBMISSIONS_PER_DAY = 3
+    CUSC_IDV_REQUIRE_QR = True

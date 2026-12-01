@@ -1,0 +1,14 @@
+{
+  "ho_va_ten": {"x": 49.97, "y": 31.48, "co_chu": 4.65, "canh": "giua", "mau": "#2c5899", "font": "serif", "dam": true, "in_hoa": false},
+  "ten_khoa_hoc": {"x": 49.99, "y": 41.91, "co_chu": 2.64, "canh": "giua", "mau": "#353435", "font": "sans", "dam": true, "in_hoa": true},
+  "don_vi": {"x": 16.64, "y": 55.15, "co_chu": 1.68, "canh": "trai", "mau": "#353435", "font": "sans", "dam": true, "in_hoa": false},
+  "thoi_luong": {"x": 61.51, "y": 55.11, "co_chu": 1.68, "canh": "trai", "mau": "#353435", "font": "sans", "dam": true, "in_hoa": false},
+  "ngay_cap": null,
+  "ngay_cap_en": {"x": 16.64, "y": 63.45, "co_chu": 1.68, "canh": "trai", "mau": "#353435", "font": "sans", "dam": true, "in_hoa": false},
+  "ma_so": {"x": 61.51, "y": 63.53, "co_chu": 1.68, "canh": "trai", "mau": "#353435", "font": "sans", "dam": true, "in_hoa": true},
+  "chuc_vu": {"x": 32.29, "y": 82.13, "co_chu": 1.31, "canh": "giua", "mau": "#353435", "font": "sans", "dam": true, "in_hoa": true},
+  "nguoi_ky": {"x": 32.29, "y": 84.7, "co_chu": 1.0, "canh": "giua", "mau": "#2c5899", "font": "sans", "dam": false, "in_hoa": false},
+  "chu_ky": {"x": 25.6, "y": 71.6, "rong": 13.5, "cao": 7.3},
+  "logo": null,
+  "qr": {"x": 65.9, "y": 72.1, "rong": 6.4}
+}

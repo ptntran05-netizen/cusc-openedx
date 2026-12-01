@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xác thực danh tính | CUSC</title>
+<style>
+  :root {
+    --c-primary: #0A3055;      /* mau chinh (doi theo brand CUSC neu can) */
+    --c-accent:  #9D0054;      /* mau nhan */
+    --c-bg:      #f4f6f9;
+    --c-card:    #ffffff;
+    --c-text:    #1f2933;
+    --c-muted:   #6b7280;
+    --c-line:    #e3e7ee;
+    --c-ok:      #15803d;
+    --c-warn:    #b45309;
+    --c-err:     #b91c1c;
+    --radius:    14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--c-bg); color: var(--c-text);
+    font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.55;
+  }
+  .topbar { background: var(--c-primary); color: #fff; }
+  .topbar__in {
+    max-width: 860px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { font-weight: 700; letter-spacing: .2px; }
+  .brand span { opacity: .7; font-weight: 400; margin-left: 6px; }
+  .topbar a { color: #fff; opacity: .85; text-decoration: none; font-size: 14px; }
+  .topbar a:hover { opacity: 1; text-decoration: underline; }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 28px 20px 48px; }
+  .hero h1 { margin: 0 0 4px; font-size: 28px; color: var(--c-primary); }
+  .hero p { margin: 0 0 22px; color: var(--c-muted); }
+
+  .alert { border-radius: var(--radius); padding: 16px 18px; margin-bottom: 20px; border: 1px solid; }
+  .alert b { display: block; font-size: 16px; margin-bottom: 4px; }
+  .alert p { margin: 0; }
+  .alert.ok   { background: #ecfdf3; border-color: #a7f3c5; color: #14532d; }
+  .alert.info { background: #eef4fb; border-color: #c4d7ee; color: #0a3055; }
+  .alert.warn { background: #fffbeb; border-color: #fde68a; color: #78350f; }
+  .alert.err  { background: #fef2f2; border-color: #fecaca; color: #7f1d1d; }
+
+  .card {
+    background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--radius);
+    box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.05);
+    padding: 24px; margin-bottom: 18px;
+  }
+  .sec-title { display: flex; align-items: center; gap: 12px; margin: 0 0 4px; font-size: 18px; }
+  .num {
+    width: 30px; height: 30px; border-radius: 50%; flex: none;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--c-primary); color: #fff; font-size: 14px; font-weight: 700;
+  }
+  .sec-desc { margin: 0 0 18px 42px; color: var(--c-muted); font-size: 14px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .sec-desc { margin-left: 0; } }
+
+  .field { margin-bottom: 14px; }
+  .field label, .lbl { display: block; font-weight: 600; margin-bottom: 6px; }
+  .field input[type=text], .field input[type=date] {
+    width: 100%; padding: 11px 13px; font-size: 15px; color: var(--c-text);
+    border: 1px solid #cfd6e0; border-radius: 10px; background: #fff; outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(10,48,85,.15); }
+  .hint { font-size: 12.5px; color: var(--c-muted); margin-top: 4px; }
+
+  /* Tai anh CCCD */
+  .drop {
+    position: relative; display: flex; align-items: center; justify-content: center;
+    min-height: 190px; border: 2px dashed #c6cfdb; border-radius: 12px; background: #fafbfd;
+    cursor: pointer; overflow: hidden; text-align: center; transition: .15s;
+  }
+  .drop:hover, .drop.drag { border-color: var(--c-primary); background: #f1f5fb; }
+  .drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .drop img { display: none; width: 100%; height: 190px; object-fit: contain; background: #f6f7f9; }
+  .drop.has-img { border-style: solid; }
+  .drop.has-img img { display: block; }
+  .drop.has-img .drop__empty { display: none; }
+  .drop__empty { padding: 16px; color: var(--c-muted); font-size: 14px; }
+  .drop__icon { font-size: 26px; color: var(--c-primary); display: block; margin-bottom: 6px; }
+  .drop__empty strong { color: var(--c-text); display: block; }
+  .drop__busy {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(255,255,255,.85); font-weight: 600; color: var(--c-primary); gap: 10px;
+  }
+  .drop.busy .drop__busy { display: flex; }
+  .spin {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 3px solid rgba(10,48,85,.2); border-top-color: var(--c-primary); animation: sp 0.8s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  .qr-msg { font-size: 13.5px; margin-top: 8px; }
+  .qr-msg.ok { color: var(--c-ok); }
+  .qr-msg.err { color: var(--c-err); }
+
+  /* Thong tin doc tu QR */
+  .info-empty {
+    border: 1px dashed #cfd6e0; border-radius: 12px; padding: 22px; text-align: center; color: var(--c-muted);
+  }
+  .info-card { border: 1px solid #bfe3cc; background: #f3fbf6; border-radius: 12px; padding: 18px 20px; }
+  .info-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px;
+    background: #dcfce7; color: #14532d; font-size: 12.5px; font-weight: 600;
+  }
+  .info-grid { display: grid; grid-template-columns: 150px 1fr; gap: 8px 16px; margin: 0; }
+  .info-grid dt { color: var(--c-muted); }
+  .info-grid dd { margin: 0; font-weight: 600; }
+  .info-note { margin: 12px 0 0; font-size: 13px; color: var(--c-muted); }
+  @media (max-width: 640px) { .info-grid { grid-template-columns: 1fr; } .info-grid dd { margin-bottom: 6px; } }
+
+  /* Camera */
+  .cam { max-width: 520px; margin: 0 auto; }
+  .cam__frame {
+    position: relative; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; background: #1b1f26;
+  }
+  .cam__frame video, .cam__frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cam__frame video { transform: scaleX(-1); }
+  .cam__guide {
+    position: absolute; top: 50%; left: 50%; width: 44%; aspect-ratio: 3 / 4;
+    transform: translate(-50%, -50%); border: 3px dashed rgba(255,255,255,.9); border-radius: 50%;
+    box-shadow: 0 0 0 9999px rgba(0,0,0,.38); pointer-events: none;
+  }
+  .cam__count {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 92px; font-weight: 800; text-shadow: 0 4px 24px rgba(0,0,0,.5);
+  }
+  .cam__empty {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; color: rgba(255,255,255,.85); gap: 10px;
+  }
+  .cam__empty .ic { font-size: 44px; }
+  .cam__bar { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+  .cam[data-mode="idle"] .show-live, .cam[data-mode="idle"] .show-done,
+  .cam[data-mode="live"] .show-idle, .cam[data-mode="live"] .show-done,
+  .cam[data-mode="done"] .show-idle, .cam[data-mode="done"] .show-live { display: none !important; }
+  .tips { max-width: 520px; margin: 14px auto 0; padding-left: 20px; color: var(--c-muted); font-size: 13.5px; }
+  .cam-err { max-width: 520px; margin: 12px auto 0; color: var(--c-warn); font-size: 14px; text-align: center; }
+
+  /* Nut */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 20px; font-size: 15px; font-weight: 600; border-radius: 10px;
+    border: 2px solid var(--c-primary); cursor: pointer; transition: .15s; text-decoration: none;
+  }
+  .btn-primary { background: var(--c-primary); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.12); }
+  .btn-outline { background: #fff; color: var(--c-primary); }
+  .btn-outline:hover { background: #f1f5fb; }
+  .btn-accent { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+  .btn-accent:hover { filter: brightness(1.1); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-lg { padding: 13px 28px; font-size: 16px; }
+
+  .consent {
+    display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px;
+    background: #f6f8fb; border-radius: 10px; font-size: 14px; margin-bottom: 18px;
+  }
+  .consent input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--c-primary); flex: none; }
+  .form-err {
+    display: none; background: #fef2f2; border: 1px solid #fecaca; color: #7f1d1d;
+    border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px;
+  }
+  .submit-row { display: flex; justify-content: flex-end; }
+  .note { text-align: center; color: var(--c-muted); font-size: 13px; margin-top: 8px; }
+  .loading { text-align: center; color: var(--c-muted); padding: 40px 0; }
+
+  /* So dien thoai */
+  .phone-box { max-width: 460px; }
+  .phone-box .lbl .req { color: var(--c-err); }
+  .phone-input {
+    display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 14px;
+    border: 1.5px solid #cfd6e0; border-radius: 12px; background: #fff; transition: border-color .15s, box-shadow .15s;
+  }
+  .phone-input:focus-within { border-color: var(--c-primary); box-shadow: 0 0 0 3px rgba(10,48,85,.15); }
+  .phone-input.ok { border-color: var(--c-ok); }
+  .phone-input.err { border-color: var(--c-err); box-shadow: 0 0 0 3px rgba(185,28,28,.10); }
+  .phone-ic {
+    width: 32px; height: 32px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center;
+    background: #eef4fb; font-size: 16px;
+  }
+  .phone-cc { color: var(--c-muted); font-weight: 600; padding-right: 10px; border-right: 1px solid var(--c-line); }
+  .phone-input input {
+    flex: 1; min-width: 0; border: 0; outline: none; background: transparent;
+    font-size: 17px; font-weight: 600; letter-spacing: .5px; color: var(--c-text);
+  }
+  .phone-input input::placeholder { color: #a3acb9; font-weight: 400; letter-spacing: 0; }
+  .phone-state { font-weight: 700; font-size: 15px; display: none; }
+  .phone-input.ok .phone-state { display: inline; color: var(--c-ok); }
+  .phone-msg { font-size: 13px; color: var(--c-muted); margin-top: 6px; }
+  .phone-msg.ok { color: var(--c-ok); }
+  .phone-msg.err { color: var(--c-err); }
+  .phone-note { margin: 14px 0 0; font-size: 13px; color: var(--c-muted); }
+
+  /* Chon quoc gia cho so dien thoai */
+  .phone-input { position: relative; padding-left: 6px; }
+  .cc-btn {
+    display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 10px; flex: none;
+    border: 0; border-right: 1px solid var(--c-line); border-radius: 8px 0 0 8px; background: transparent;
+    font: inherit; font-weight: 600; color: var(--c-text); cursor: pointer;
+  }
+  .cc-btn:hover, .cc-btn[aria-expanded="true"] { background: #f2f5f9; }
+  .cc-flag { display: inline-flex; flex: none; line-height: 1; }
+  .cc-flag img { width: 24px; height: 18px; border-radius: 3px; object-fit: cover; display: block;
+                 box-shadow: 0 0 0 1px rgba(15,23,42,.12); }
+  .cc-flag.txt, .cc-item .cc-flag.txt {
+    font-size: 11px; font-weight: 700; color: #fff; background: var(--c-primary); border-radius: 4px; padding: 3px 5px;
+  }
+  .cc-caret { font-size: 11px; color: var(--c-muted); }
+  .cc-panel {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 50; background: #fff;
+    border: 1px solid var(--c-line); border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,.16); overflow: hidden;
+  }
+  .phone-input .cc-panel input.cc-search {
+    display: block; width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px; border: 0;
+    border-bottom: 1px solid var(--c-line); font-size: 15px; font-weight: 400; letter-spacing: 0; outline: none;
+  }
+  .cc-list { list-style: none; margin: 0; padding: 4px 0; max-height: 264px; overflow-y: auto; }
+  .cc-item { display: flex; align-items: center; gap: 10px; padding: 9px 14px; cursor: pointer; font-size: 15px; }
+  .cc-item .cc-name { flex: 1; }
+  .cc-item .cc-code { color: var(--c-muted); font-variant-numeric: tabular-nums; }
+  .cc-item.active, .cc-item:hover { background: #eef4fb; }
+  .cc-item.sel .cc-name { font-weight: 700; color: var(--c-primary); }
+  .cc-empty { padding: 14px; color: var(--c-muted); font-size: 14px; }
+  /* Ho so cua ban (0.6.3) */
+  .hs-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 18px; margin: 8px 0 16px; }
+  .hs-info span { display: block; font-size: 12.5px; color: var(--c-muted); }
+  .hs-info b { font-size: 15px; }
+  .hs-imgs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 640px) { .hs-imgs { grid-template-columns: 1fr; } }
+  .hs-imgs figure { margin: 0; text-align: center; }
+  .hs-img { height: 170px; border: 1px solid var(--c-line); border-radius: 10px; background: #eef1f6; display: flex;
+            align-items: center; justify-content: center; overflow: hidden; font-size: 30px; color: #9aa4b2; }
+  .hs-img img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .hs-imgs figcaption { font-size: 13px; color: var(--c-muted); margin-top: 6px; }
+  .hs-act { text-align: center; margin: 14px 0 6px; }
+</style>
+</head>
+<body>
+  {% include "cusc_idv/_site_header.html" with band_title="Xác thực danh tính" band_text="Xác minh danh tính bằng Căn cước công dân gắn chip. Chỉ mất khoảng 3 phút và chỉ cần làm 1 lần cho mọi khóa học." %}
+
+  <main class="wrap">
+
+    <div id="certNote" class="alert info" hidden></div>
+    <div id="status"><div class="loading">Đang tải thông tin…</div></div>
+
+    <form id="form" hidden novalidate>
+      {% csrf_token %}
+
+      <!-- 1. Anh CCCD -->
+      <section class="card">
+        <h2 class="sec-title"><span class="num">1</span>Ảnh Căn cước công dân</h2>
+        <p class="sec-desc">Chụp rõ nét, thấy đủ 4 góc thẻ, không lóa sáng. <b>Mặt trước phải thấy rõ mã QR</b> ở góc trên bên phải: hệ thống sẽ đọc mã này để tự điền thông tin.</p>
+        <div class="grid2">
+          <div>
+            <span class="lbl">Mặt trước (có mã QR)</span>
+            <label class="drop" id="dropFront">
+              <input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.jfif,.png,.webp">
+              <img alt="CCCD mặt trước">
+              <span class="drop__empty"><span class="drop__icon">⬆</span><strong>Chọn ảnh hoặc kéo thả</strong>Mặt trước CCCD</span>
+              <span class="drop__busy"><span class="spin"></span>Đang đọc mã QR…</span>
+            </label>
+            <div class="qr-msg" id="qrMsg"></div>
+          </div>
+          <div>
+            <span class="lbl">Mặt sau</span>
+            <label class="drop" id="dropBack">
+              <input type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.jfif,.png,.webp">
+              <img alt="CCCD mặt sau">
+              <span class="drop__empty"><span class="drop__icon">⬆</span><strong>Chọn ảnh hoặc kéo thả</strong>Mặt sau CCCD</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Thong tin doc tu QR -->
+      <section class="card">
+        <h2 class="sec-title"><span class="num">2</span>Thông tin trên CCCD</h2>
+        <p class="sec-desc">Được đọc tự động từ mã QR trên thẻ, bạn không cần nhập.</p>
+
+        <div id="infoEmpty" class="info-empty">📄 Tải ảnh mặt trước CCCD ở bước 1, thông tin sẽ tự hiện ở đây.</div>
+
+        <div id="infoCard" class="info-card" hidden>
+          <div class="info-head">
+            <strong>Thông tin đọc từ mã QR</strong>
+            <span class="badge">🔒 Đã xác thực từ CCCD</span>
+          </div>
+          <dl class="info-grid">
+            <dt>Họ và tên</dt><dd id="iName"></dd>
+            <dt>Số CCCD</dt><dd id="iId"></dd>
+            <dt>Ngày sinh</dt><dd id="iDob"></dd>
+            <dt>Giới tính</dt><dd id="iGender"></dd>
+          </dl>
+          <p class="info-note">Họ tên này sẽ được in lên chứng chỉ. Nếu thông tin sai, hãy chụp lại mặt trước CCCD.</p>
+        </div>
+
+        <!-- Chi hien khi KHONG bat buoc QR va doc QR that bai -->
+        <div id="manual" hidden>
+          <div class="alert warn"><b>Không đọc được mã QR</b><p>Bạn có thể nhập tay. Hồ sơ sẽ được nhân viên đối chiếu kỹ.</p></div>
+          <div class="field">
+            <label for="full_name">Họ và tên (đúng như trên CCCD, có dấu)</label>
+            <input type="text" id="full_name" placeholder="Ví dụ: Nguyễn Văn An" autocomplete="name">
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="id_number">Số CCCD</label>
+              <input type="text" id="id_number" inputmode="numeric" maxlength="12" placeholder="12 chữ số">
+            </div>
+            <div class="field">
+              <label for="dob">Ngày sinh</label>
+              <input type="date" id="dob">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Thong tin lien he -->
+      <section class="card">
+        <h2 class="sec-title"><span class="num">3</span>Thông tin liên hệ</h2>
+        <p class="sec-desc">Số điện thoại để CUSC liên hệ khi cần xác minh thêm hoặc báo kết quả hồ sơ. Đang ở nước ngoài? Bấm vào mã quốc gia để đổi.</p>
+        <div class="phone-box">
+          <label for="phone" class="lbl">Số điện thoại di động <span class="req">*</span></label>
+          {{ phone_countries|json_script:"cusc-phone-countries" }}
+          <div class="phone-input" id="phoneWrap">
+            <button type="button" class="cc-btn" id="ccBtn" aria-haspopup="listbox" aria-expanded="false" title="Chọn quốc gia">
+              <span class="cc-flag" id="ccFlag"></span><span id="ccDial">+84</span><span class="cc-caret">▾</span>
+            </button>
+            <input type="tel" id="phone" inputmode="tel" maxlength="20" placeholder="0912 345 678" autocomplete="tel-national">
+            <span class="phone-state">✓</span>
+            <div class="cc-panel" id="ccPanel" hidden>
+              <input type="text" class="cc-search" id="ccSearch" placeholder="Tìm quốc gia hoặc mã, vd: Nhật, +81" autocomplete="off">
+              <ul class="cc-list" id="ccList" role="listbox"></ul>
+            </div>
+          </div>
+          <div class="phone-msg" id="phoneMsg">Nhập số di động 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.</div>
+        </div>
+        <p class="phone-note">🔒 Số điện thoại chỉ dùng cho việc xác thực danh tính, không hiển thị công khai.</p>
+      </section>
+
+      <!-- 3. Chan dung bang camera -->
+      <section class="card">
+        <h2 class="sec-title"><span class="num">4</span>Ảnh chân dung</h2>
+        <p class="sec-desc">Chụp trực tiếp bằng camera để đối chiếu với ảnh trên CCCD.</p>
+        <div class="cam" id="cam" data-mode="idle">
+          <div class="cam__frame">
+            <div class="cam__empty show-idle">
+              <span class="ic">📷</span>
+              <span>Camera chưa được bật</span>
+              <button type="button" class="btn btn-primary" id="btnStart">Bật camera</button>
+            </div>
+            <video id="video" class="show-live" playsinline muted></video>
+            <div class="cam__guide show-live"></div>
+            <div class="cam__count show-live" id="count" hidden></div>
+            <img id="photo" class="show-done" alt="Ảnh chân dung">
+          </div>
+          <div class="cam__bar">
+            <button type="button" class="btn btn-accent btn-lg show-live" id="btnShoot">📸 Chụp ảnh</button>
+            <button type="button" class="btn btn-outline show-done" id="btnRetake">Chụp lại</button>
+          </div>
+          <div class="cam-err" id="camErr"></div>
+          <ul class="tips">
+            <li>Nhìn thẳng vào camera, đặt khuôn mặt trong khung oval.</li>
+            <li>Đủ ánh sáng, không ngồi ngược sáng.</li>
+            <li>Không đeo kính râm, khẩu trang hoặc mũ.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 4. Xac nhan -->
+      <section class="card">
+        <h2 class="sec-title"><span class="num">5</span>Xác nhận và gửi</h2>
+        <p class="sec-desc">Kiểm tra lại thông tin trước khi gửi.</p>
+        <label class="consent">
+          <input type="checkbox" id="consent">
+          <span>Tôi xác nhận thông tin trên là đúng và đồng ý cho CUSC thu thập, xử lý ảnh CCCD và ảnh chân dung
+          chỉ nhằm mục đích xác minh danh tính, theo Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân.</span>
+        </label>
+        <div class="form-err" id="formErr"></div>
+        <div class="submit-row">
+          <button type="submit" class="btn btn-primary btn-lg" id="btnSubmit">Gửi hồ sơ xác thực</button>
+        </div>
+      </section>
+    </form>
+
+    <p class="note">🔒 Ảnh CCCD và chân dung được bảo mật, không công khai, chỉ bạn và nhân viên xét duyệt được xem.</p>
+  </main>
+  {% include "cusc_idv/_site_footer.html" %}
+
+<script>
+(function () {
+  var API = '/api/cusc-idv/v1';
+  var KHOA = new URLSearchParams(window.location.search).get('khoa') || '';
+  var REQUIRE_QR = {{ require_qr|yesno:"true,false" }};
+  var csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  var $ = function (s) { return document.querySelector(s); };
+  var files = { front: null, back: null, portrait: null };
+  var info = null;        // thong tin doc tu QR
+  var manual = false;     // dang nhap tay (chi khi khong bat buoc QR)
+  var stream = null;
+  var LABELS = { full_name: 'Họ tên', id_number: 'Số CCCD', date_of_birth: 'Ngày sinh',
+    id_front: 'CCCD mặt trước', id_back: 'CCCD mặt sau', portrait: 'Ảnh chân dung', phone_number: 'Số điện thoại' };
+
+  function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : s; return d.innerHTML; }
+  function today() { return new Date().toISOString().slice(0, 10); }
+  $('#dob').max = today();
+
+  /* ---------- Ho so cua ban: thong tin + 3 anh (an san, bam "Hien anh" moi tai anh) ---------- */
+  function hoSoHtml(s) {
+    var a = s.anh || {};
+    var row = function (k, v) { return v ? '<div><span>' + k + '</span><b>' + esc(v) + '</b></div>' : ''; };
+    var h = '<section class="card" id="ho-so"><h2 class="sec-title">🗂 Hồ sơ của bạn</h2><div class="hs-info">' +
+      row('Mã hồ sơ', s.ma_ho_so) + row('Trạng thái', s.status_display) + row('Họ tên trên CCCD', s.full_name) +
+      row('Số CCCD', s.id_number) + row('Ngày sinh', s.date_of_birth) + row('Ngày gửi', s.created_at) +
+      row('Thời điểm duyệt', s.reviewed_at) + '</div><div class="hs-imgs">';
+    [['id_front', 'CCCD mặt trước'], ['id_back', 'CCCD mặt sau'], ['portrait', 'Ảnh chân dung']].forEach(function (it) {
+      if (a[it[0]]) {
+        h += '<figure><div class="hs-img" data-src="' + esc(a[it[0]]) + '"><span>🔒</span></div><figcaption>' +
+          it[1] + '</figcaption></figure>';
+      }
+    });
+    return h + '</div><div class="hs-act"><button type="button" class="btn" id="hsToggle">👁 Hiện ảnh</button></div>' +
+      '<p class="hint" style="text-align:center">🔒 Chỉ bạn và nhân viên xét duyệt xem được các ảnh này. ' +
+      'Ảnh không được lưu lại trên trình duyệt. Hãy bấm "Ẩn ảnh" khi dùng máy chung.</p></section>';
+  }
+
+  function bindHoSo() {
+    var tg = document.getElementById('hsToggle');
+    if (!tg) { return; }
+    tg.addEventListener('click', function () {
+      var on = tg.getAttribute('data-on') !== '1';
+      Array.prototype.forEach.call(document.querySelectorAll('.hs-img'), function (box) {
+        box.innerHTML = '';
+        if (on) {
+          var img = document.createElement('img');
+          img.alt = ''; img.src = box.getAttribute('data-src');
+          box.appendChild(img);
+        } else {
+          box.innerHTML = '<span>🔒</span>';
+        }
+      });
+      tg.setAttribute('data-on', on ? '1' : '0');
+      tg.textContent = on ? '🙈 Ẩn ảnh' : '👁 Hiện ảnh';
+    });
+    if (window.location.hash === '#ho-so') { document.getElementById('ho-so').scrollIntoView({ behavior: 'smooth' }); }
+  }
+
+  /* ---------- Trang thai ho so ---------- */
+  function renderStatus(d) {
+    var s = d.submission, html = '', showForm = false;
+    if (d.verified) {
+      html = '<div class="alert ok"><b>✅ Đã xác minh danh tính</b><p>Hồ sơ của <strong>' +
+        esc(s ? s.full_name : d.username) + '</strong> đã được duyệt' +
+        (s && s.reviewed_at ? ' lúc ' + esc(s.reviewed_at) : '') + '.' +
+        (s && s.ma_ho_so ? ' Mã hồ sơ: <strong>' + esc(s.ma_ho_so) + '</strong>.' : '') + '</p>' +
+        '<p style="margin-top:6px">Bạn <strong>không cần xác thực lại</strong>: các khóa học tiếp theo, khi đạt và bấm ' +
+        '<strong>Cấp chứng chỉ</strong>, sẽ nhận chứng chỉ ngay.</p>' +
+        '<p style="margin-top:10px"><a class="btn" href="{{ site.dashboard|escapejs }}">Về trang học viên</a></p></div>';
+    } else if (!s) {
+      showForm = true;
+    } else if (s.status === 'pending') {
+      html = '<div class="alert info"><b>⏳ Hồ sơ đang chờ duyệt</b><p>Mã hồ sơ <strong>' + esc(s.ma_ho_so || '') +
+        '</strong> · Gửi lúc <strong>' + esc(s.created_at) +
+        '</strong> · CCCD ' + esc(s.id_number) + '</p><p style="margin-top:4px;font-size:14px">' +
+        'Nhân viên sẽ kiểm tra và cập nhật kết quả tại trang này.</p></div>';
+    } else if (s.status === 'rejected') {
+      html = '<div class="alert err"><b>❌ Hồ sơ chưa được chấp nhận</b><p>Mã hồ sơ <strong>' + esc(s.ma_ho_so || '') +
+        '</strong></p><p><strong>Lý do:</strong> ' +
+        esc(s.reject_reason || 'Thông tin chưa hợp lệ.') + '</p><p style="margin-top:4px;font-size:14px">' +
+        'Vui lòng gửi lại hồ sơ bên dưới.</p></div>';
+      showForm = true;
+    } else if (s.status === 'approved') {
+      // Da duyet nhung he thong bao chua xac minh -> xac minh da het han
+      html = '<div class="alert warn"><b>⌛ Xác minh danh tính đã hết hạn</b><p>Lần xác minh trước được duyệt lúc ' +
+        esc(s.reviewed_at || '') + '. Vui lòng xác thực lại để tiếp tục nhận chứng chỉ.</p></div>';
+      showForm = true;
+    }
+    if (!KHOA && !d.verified && showForm) {
+      var pre = $('#certNote');
+      pre.hidden = false;
+      pre.innerHTML = '<b>🪪 Xác thực trước khi học</b><p>Bạn có thể xác thực danh tính ngay bây giờ, chưa cần học xong. ' +
+        'Chỉ cần làm <strong>1 lần</strong>: sau khi được duyệt, mọi khóa học đạt yêu cầu đều nhận chứng chỉ ngay khi bấm Cấp chứng chỉ.</p>';
+    }
+    if (KHOA) {
+      var certUrl = '/api/cusc-idv/chung-chi/?khoa=' + encodeURIComponent(KHOA);
+      var note = $('#certNote');
+      note.hidden = false;
+      note.innerHTML = d.verified
+        ? '<b>🎓 Bạn đã xác thực danh tính</b><p>Bấm nút bên dưới để nhận chứng chỉ.</p>' +
+          '<p style="margin-top:10px"><a class="btn btn-accent" href="' + certUrl + '">Nhận chứng chỉ</a></p>'
+        : '<b>🎓 Xác thực danh tính để nhận chứng chỉ</b><p>Bạn đã đạt khóa học. Theo quy định, cần xác thực danh tính bằng CCCD ' +
+          'trước khi được cấp chứng chỉ. Sau khi hồ sơ được duyệt, chứng chỉ sẽ được cấp tự động.</p>';
+    }
+    if (s) { html += hoSoHtml(s); }
+    $('#status').innerHTML = html;
+    bindHoSo();
+    $('#form').hidden = !showForm;
+  }
+
+  function loadStatus() {
+    return fetch(API + '/status/', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(renderStatus)
+      .catch(function () {
+        $('#status').innerHTML = '<div class="alert err"><b>Không tải được thông tin</b><p>Vui lòng tải lại trang.</p></div>';
+      });
+  }
+
+  /* ---------- Thong tin tu QR ---------- */
+  function showInfo(d) {
+    info = d; manual = false;
+    $('#iName').textContent = d.full_name;
+    $('#iId').textContent = d.id_number;
+    $('#iDob').textContent = d.date_of_birth_display;
+    $('#iGender').textContent = d.gender || '—';
+    $('#infoEmpty').hidden = true;
+    $('#manual').hidden = true;
+    $('#infoCard').hidden = false;
+  }
+
+  function clearInfo(allowManual) {
+    info = null;
+    manual = !!allowManual;
+    $('#infoCard').hidden = true;
+    $('#manual').hidden = !manual;
+    $('#infoEmpty').hidden = manual;
+  }
+
+  function setQrMsg(text, kind) {
+    var m = $('#qrMsg');
+    m.textContent = text || '';
+    m.className = 'qr-msg' + (kind ? ' ' + kind : '');
+  }
+
+  function scanQr(file) {
+    var zone = $('#dropFront');
+    zone.classList.add('busy');
+    setQrMsg('');
+    clearInfo(false);
+    var fd = new FormData();
+    fd.append('image', file);
+    return fetch(API + '/scan-qr/', {
+      method: 'POST', body: fd, credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrf, Accept: 'application/json' },
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (r.ok) {
+          showInfo(d);
+          setQrMsg('✓ Đã đọc thông tin từ mã QR', 'ok');
+        } else {
+          setQrMsg(d.detail || 'Không đọc được mã QR.', 'err');
+          clearInfo(!REQUIRE_QR);
+        }
+      });
+    }).catch(function () {
+      setQrMsg('Không kết nối được máy chủ, vui lòng thử lại.', 'err');
+    }).then(function () {
+      zone.classList.remove('busy');
+    });
+  }
+
+  /* ---------- Tai anh CCCD ---------- */
+  function bindDrop(id, key, onPicked) {
+    var zone = $('#' + id), input = zone.querySelector('input'), img = zone.querySelector('img');
+    function pick(f) {
+      if (!f) return;
+      if (!/^image\/(jpeg|pjpeg|png|webp)$/.test(f.type) && !/\.(jpe?g|jfif|png|webp)$/i.test(f.name)) { showErr('Chỉ nhận ảnh JPG, PNG hoặc WEBP. Ảnh iPhone (HEIC) cần đổi sang JPG trước.'); return; }
+      if (f.size > 5 * 1024 * 1024) { showErr('Ảnh tối đa 5MB.'); return; }
+      hideErr();
+      files[key] = f;
+      img.src = URL.createObjectURL(f);
+      zone.classList.add('has-img');
+      if (onPicked) onPicked(f);
+    }
+    input.addEventListener('change', function (e) { pick(e.target.files[0]); e.target.value = ''; });
+    zone.addEventListener('dragover', function (e) { e.preventDefault(); zone.classList.add('drag'); });
+    zone.addEventListener('dragleave', function () { zone.classList.remove('drag'); });
+    zone.addEventListener('drop', function (e) {
+      e.preventDefault(); zone.classList.remove('drag'); pick(e.dataTransfer.files[0]);
+    });
+  }
+  bindDrop('dropFront', 'front', scanQr);
+  bindDrop('dropBack', 'back');
+
+  $('#id_number').addEventListener('input', function (e) {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 12);
+  });
+
+  /* ---------- So dien thoai (nhieu quoc gia) ---------- */
+  var CCS = JSON.parse(document.getElementById('cusc-phone-countries').textContent);
+  var vnFirst = CCS.shift();
+  CCS.sort(function (a, b) { return a.name.localeCompare(b.name, 'vi'); });
+  CCS.unshift(vnFirst);
+  var cc = vnFirst;
+  /* Co cac nuoc: bo flag-icons (giay phep MIT), tai qua CDN jsDelivr. Mat mang -> hien ma VN, JP... */
+  var FLAG_CDN = 'https://cdn.jsdelivr.net/npm/flag-icons@7.2.3/flags/4x3/';
+  function flagHtml(c) {
+    return '<span class="cc-flag"><img src="' + FLAG_CDN + c.iso.toLowerCase() + '.svg" alt="' + c.iso + '" loading="lazy"'
+      + ' onerror="this.parentNode.classList.add(\'txt\');this.parentNode.textContent=\'' + c.iso + '\'"></span>';
+  }
+  function fold(t) { return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase(); }
+  function rawDigits() { return $('#phone').value.replace(/[\s.\-()]/g, ''); }
+  function nsn() { var d = rawDigits(); return cc.iso === 'IT' ? d : d.replace(/^0/, ''); }
+  function phoneE164() { return '+' + cc.dial + nsn(); }
+  function phoneValid() {
+    var n = nsn();
+    return /^\d+$/.test(n) && cc.len.indexOf(n.length) >= 0 && (!cc.mobile || new RegExp('^' + cc.mobile + '$').test(n));
+  }
+  function setCountry(c, focus) {
+    cc = c;
+    $('#ccFlag').outerHTML = flagHtml(c).replace('class="cc-flag', 'id="ccFlag" class="cc-flag');
+    $('#ccDial').textContent = '+' + c.dial;
+    $('#phone').placeholder = c.iso === 'VN' ? '0912 345 678' : c.ex;
+    phoneCheck();
+    if (focus) $('#phone').focus();
+  }
+  function phoneCheck() {
+    var wrap = $('#phoneWrap'), msg = $('#phoneMsg'), d = rawDigits(), n = nsn();
+    var max = Math.max.apply(null, cc.len) + (d.length > n.length ? 1 : 0);
+    wrap.classList.remove('ok', 'err'); msg.classList.remove('ok', 'err');
+    if (!d) {
+      msg.textContent = cc.iso === 'VN' ? 'Nhập số di động 10 số, bắt đầu bằng 03, 05, 07, 08 hoặc 09.'
+        : 'Nhập số di động tại ' + cc.name + ', ví dụ: +' + cc.dial + ' ' + cc.ex + '.';
+      return;
+    }
+    if (phoneValid()) { wrap.classList.add('ok'); msg.classList.add('ok'); msg.textContent = 'Số điện thoại hợp lệ: ' + phoneE164(); }
+    else if (d.length >= max || (cc.iso === 'VN' && n.length && !/^[35789]/.test(n))) {
+      wrap.classList.add('err'); msg.classList.add('err');
+      msg.textContent = 'Số điện thoại không hợp lệ cho ' + cc.name + ', vui lòng kiểm tra lại.';
+    }
+    else { msg.textContent = 'Đang nhập… (' + d.length + '/' + max + ' số)'; }
+  }
+  $('#phone').addEventListener('input', function (e) {
+    var v = e.target.value.replace(/[^\d+\s.\-()]/g, '');
+    var m = v.replace(/[\s.\-()]/g, '').match(/^(?:\+|00)(\d+)/);
+    if (m) {   /* go +81..., 0081... -> tu doi quoc gia */
+      var hit = null;
+      if (m[1].indexOf(cc.dial) === 0) hit = cc;
+      else CCS.forEach(function (c) { if (!hit && m[1].indexOf(c.dial) === 0) hit = c; });
+      if (hit) { v = m[1].slice(hit.dial.length); e.target.value = v; setCountry(hit); return; }
+    }
+    e.target.value = v;
+    phoneCheck();
+  });
+  var ccIdx = -1, ccShown = [];
+  function renderCC(q) {
+    var f = fold(q.trim()).replace(/^\+/, '');
+    ccShown = CCS.filter(function (c) {   /* khop dau tu: 'nh' -> Nhat Ban; '81' -> +81 */
+      var n = fold(c.name);
+      return !f || n.indexOf(f) === 0 || n.indexOf(' ' + f) >= 0 || c.iso.toLowerCase() === f || c.dial.indexOf(f) === 0;
+    });
+    if (f) ccShown.sort(function (a, b) { return (fold(a.name).indexOf(f) === 0 ? 0 : 1) - (fold(b.name).indexOf(f) === 0 ? 0 : 1); });
+    ccIdx = ccShown.indexOf(cc); if (ccIdx < 0) ccIdx = ccShown.length ? 0 : -1;
+    $('#ccList').innerHTML = ccShown.length ? ccShown.map(function (c, i) {
+      return '<li class="cc-item' + (c === cc ? ' sel' : '') + (i === ccIdx ? ' active' : '') + '" role="option" data-i="' + i + '">'
+        + flagHtml(c) + '<span class="cc-name">' + c.name + '</span><span class="cc-code">+' + c.dial + '</span></li>';
+    }).join('') : '<li class="cc-empty">Không tìm thấy quốc gia phù hợp.</li>';
+    var a = $('#ccList .active'); if (a) a.scrollIntoView({ block: 'nearest' });
+  }
+  function openCC(open) {
+    $('#ccPanel').hidden = !open; $('#ccBtn').setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) { $('#ccSearch').value = ''; renderCC(''); $('#ccSearch').focus(); }
+  }
+  $('#ccBtn').addEventListener('click', function () { openCC($('#ccPanel').hidden); });
+  $('#ccSearch').addEventListener('input', function (e) { renderCC(e.target.value); });
+  $('#ccSearch').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!ccShown.length) return;
+      ccIdx = (ccIdx + (e.key === 'ArrowDown' ? 1 : -1) + ccShown.length) % ccShown.length;
+      [].forEach.call(document.querySelectorAll('#ccList .cc-item'), function (li, i) { li.classList.toggle('active', i === ccIdx); });
+      var a = $('#ccList .active'); if (a) a.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter') {
+      e.preventDefault(); if (ccIdx >= 0) { openCC(false); setCountry(ccShown[ccIdx], true); }
+    } else if (e.key === 'Escape') { openCC(false); $('#ccBtn').focus(); }
+  });
+  $('#ccList').addEventListener('click', function (e) {
+    var li = e.target.closest('.cc-item'); if (!li) return;
+    openCC(false); setCountry(ccShown[+li.getAttribute('data-i')], true);
+  });
+  document.addEventListener('click', function (e) {
+    if (!$('#ccPanel').hidden && !e.target.closest('#ccPanel') && !e.target.closest('#ccBtn')) openCC(false);
+  });
+  setCountry(cc);
+
+  /* ---------- Camera ---------- */
+  function setCam(mode) { $('#cam').dataset.mode = mode; }
+  function stopCam() { if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; } }
+
+  function startCam() {
+    $('#camErr').textContent = '';
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      $('#camErr').textContent = 'Trình duyệt chặn camera vì trang chưa chạy HTTPS. Vui lòng liên hệ quản trị viên.';
+      return;
+    }
+    navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false,
+    }).then(function (s) {
+      stream = s;
+      var v = $('#video');
+      v.srcObject = s;
+      v.play();
+      setCam('live');
+    }).catch(function (e) {
+      var msg = 'Không mở được camera. Camera có thể đang được ứng dụng khác sử dụng.';
+      if (e.name === 'NotAllowedError') msg = 'Bạn đã từ chối quyền camera. Bấm biểu tượng ổ khóa trên thanh địa chỉ, cho phép Camera rồi thử lại.';
+      if (e.name === 'NotFoundError') msg = 'Không tìm thấy camera trên thiết bị này.';
+      $('#camErr').textContent = msg;
+    });
+  }
+
+  function shoot() {
+    var n = 3, c = $('#count'), btn = $('#btnShoot');
+    btn.disabled = true; btn.textContent = 'Giữ yên…';
+    c.textContent = n; c.hidden = false;
+    var t = setInterval(function () {
+      n -= 1;
+      if (n > 0) { c.textContent = n; return; }
+      clearInterval(t);
+      c.hidden = true;
+      var v = $('#video'), cv = document.createElement('canvas');
+      cv.width = v.videoWidth; cv.height = v.videoHeight;
+      cv.getContext('2d').drawImage(v, 0, 0);
+      cv.toBlob(function (b) {
+        files.portrait = new File([b], 'chan-dung.jpg', { type: 'image/jpeg' });
+        $('#photo').src = URL.createObjectURL(b);
+        stopCam();
+        setCam('done');
+        btn.disabled = false; btn.textContent = '📸 Chụp ảnh';
+      }, 'image/jpeg', 0.92);
+    }, 1000);
+  }
+
+  $('#btnStart').addEventListener('click', startCam);
+  $('#btnShoot').addEventListener('click', shoot);
+  $('#btnRetake').addEventListener('click', function () { files.portrait = null; startCam(); });
+  window.addEventListener('beforeunload', stopCam);
+
+  /* ---------- Gui ho so ---------- */
+  function showErr(m) { var e = $('#formErr'); e.textContent = m; e.style.display = 'block'; }
+  function hideErr() { $('#formErr').style.display = 'none'; }
+
+  function collect() {
+    if (info) return { full_name: info.full_name, id_number: info.id_number, date_of_birth: info.date_of_birth };
+    return { full_name: $('#full_name').value.trim(), id_number: $('#id_number').value, date_of_birth: $('#dob').value };
+  }
+
+  function validate(v) {
+    if (!files.front) return 'Vui lòng tải ảnh mặt trước CCCD.';
+    if (!files.back) return 'Vui lòng tải ảnh mặt sau CCCD.';
+    if (!info && !manual) return 'Chưa đọc được thông tin từ mã QR. Vui lòng chụp lại mặt trước CCCD rõ hơn.';
+    if (manual) {
+      if (v.full_name.split(/\s+/).length < 2) return 'Vui lòng nhập đầy đủ họ và tên như trên CCCD.';
+      if (!/^\d{12}$/.test(v.id_number)) return 'Số CCCD phải gồm đúng 12 chữ số.';
+      if (!v.date_of_birth || v.date_of_birth > today()) return 'Ngày sinh không hợp lệ.';
+    }
+    if (!phoneValid()) return 'Vui lòng nhập số điện thoại hợp lệ cho quốc gia ' + cc.name + ' (ví dụ: +' + cc.dial + ' ' + cc.ex + ').';
+    if (!files.portrait) return 'Vui lòng chụp ảnh chân dung bằng camera.';
+    if (!$('#consent').checked) return 'Bạn cần đồng ý cho phép xử lý dữ liệu cá nhân.';
+    return '';
+  }
+
+  function parseErr(d) {
+    if (!d) return 'Không gửi được hồ sơ, vui lòng thử lại.';
+    if (d.detail) return d.detail;
+    return Object.keys(d).map(function (k) { return (LABELS[k] || k) + ': ' + [].concat(d[k]).join(' '); }).join(' · ');
+  }
+
+  $('#form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = collect();
+    var msg = validate(v);
+    if (msg) { showErr(msg); return; }
+    hideErr();
+    var fd = new FormData();
+    fd.append('full_name', v.full_name);
+    fd.append('id_number', v.id_number);
+    fd.append('date_of_birth', v.date_of_birth);
+    fd.append('phone_number', phoneE164());
+    fd.append('id_front', files.front);
+    fd.append('id_back', files.back);
+    fd.append('portrait', files.portrait);
+
+    var btn = $('#btnSubmit');
+    btn.disabled = true; btn.textContent = 'Đang gửi…';
+    fetch(API + '/submit/', {
+      method: 'POST', body: fd, credentials: 'same-origin',
+      headers: { 'X-CSRFToken': csrf, Accept: 'application/json' },
+    }).then(function (r) {
+      return r.json().catch(function () { return null; }).then(function (d) {
+        if (!r.ok) { showErr(parseErr(d)); return; }
+        return loadStatus().then(function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+      });
+    }).catch(function () {
+      showErr('Không kết nối được máy chủ, vui lòng thử lại.');
+    }).then(function () {
+      btn.disabled = false; btn.textContent = 'Gửi hồ sơ xác thực';
+    });
+  });
+
+  loadStatus();
+})();
+</script>
+</body>
+</html>

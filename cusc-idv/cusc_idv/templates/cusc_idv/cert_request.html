@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cấp chứng chỉ | CUSC</title>
+<style>
+  :root { --c-primary: #0A3055; --c-accent: #9D0054; --c-bg: #f4f6f9; --c-card: #fff; --c-text: #1f2933;
+          --c-muted: #6b7280; --c-line: #e3e7ee; --radius: 14px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--c-bg); color: var(--c-text);
+         font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif; font-size: 15px; line-height: 1.55; }
+  .topbar { background: var(--c-primary); color: #fff; }
+  .topbar__in { max-width: 760px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: center;
+                justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .brand { font-weight: 700; } .brand span { opacity: .7; font-weight: 400; margin-left: 6px; }
+  .topbar a { color: #fff; opacity: .85; text-decoration: none; font-size: 14px; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { margin: 0 0 4px; font-size: 26px; color: var(--c-primary); }
+  .sub { margin: 0 0 20px; color: var(--c-muted); }
+  .card { background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--radius);
+          box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.05); padding: 26px; text-align: center; }
+  .ic { font-size: 48px; line-height: 1; }
+  .card h2 { margin: 12px 0 6px; font-size: 20px; }
+  .card p { margin: 0 0 6px; color: var(--c-muted); }
+  .grade { display: inline-block; margin: 10px 0 4px; padding: 6px 14px; border-radius: 999px;
+           background: #eef4fb; color: var(--c-primary); font-weight: 700; }
+  .btns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 18px; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; font-size: 15px; font-weight: 600;
+         border-radius: 10px; border: 2px solid var(--c-primary); text-decoration: none; background: #fff; color: var(--c-primary); }
+  .btn-primary { background: var(--c-primary); color: #fff; }
+  .btn-accent { background: var(--c-accent); border-color: var(--c-accent); color: #fff; }
+  button.btn { cursor: pointer; font-family: inherit; }
+  .congrats h2 { font-size: 24px; color: var(--c-primary); }
+  .congrats__lead { font-size: 16px; color: var(--c-text) !important; }
+  .congrats__wish { margin-top: 16px !important; font-weight: 600; color: var(--c-accent) !important; }
+</style>
+</head>
+<body>
+  {% if name %}{% include "cusc_idv/_site_header.html" with band_title="Cấp chứng chỉ" band_text="Khóa học: "|add:name %}
+  {% else %}{% include "cusc_idv/_site_header.html" with band_title="Cấp chứng chỉ" %}{% endif %}
+  <main class="wrap">
+
+    <div class="card">
+    {% if state == "bad_course" %}
+      <div class="ic">⚠️</div><h2>Không xác định được khóa học</h2>
+      <p>Đường dẫn cấp chứng chỉ không hợp lệ. Vui lòng bấm nút Cấp chứng chỉ trong khóa học.</p>
+      <div class="btns"><a class="btn" href="{{ site.dashboard }}">Về trang học viên</a></div>
+
+    {% elif state == "not_enrolled" %}
+      <div class="ic">📚</div><h2>Bạn chưa ghi danh khóa học này</h2>
+      <p>Hãy ghi danh và hoàn thành khóa học trước khi yêu cầu cấp chứng chỉ.</p>
+      <div class="btns"><a class="btn" href="{{ site.dashboard }}">Về trang học viên</a></div>
+
+    {% elif state == "not_passed" %}
+      <div class="ic">📝</div><h2>Bạn chưa đạt điểm để nhận chứng chỉ</h2>
+      <div class="grade">Điểm hiện tại: {{ percent }}%</div>
+      <p>Hãy hoàn thành thêm các bài có chấm điểm, sau đó bấm lại nút Cấp chứng chỉ.</p>
+      <div class="btns"><a class="btn btn-primary" href="{{ course_url }}">Xem tiến độ khóa học</a></div>
+
+    {% elif state == "issued" %}
+      <div class="congrats">
+        <div class="ic">🎉</div>
+        <h2>Chúc mừng {{ congrats_name }}!</h2>
+        <p class="congrats__lead">Bạn đã hoàn thành khóa học <b>{{ name }}</b> và được cấp chứng chỉ.</p>
+        <div class="grade">Điểm: {{ percent }}%</div>
+        <p>Chứng chỉ ghi họ tên đã xác thực theo CCCD và có mã QR để kiểm tra tính xác thực.</p>
+        <div class="btns">
+          {% if cert.url %}<a class="btn btn-accent" href="{{ cert.url }}" target="_blank" rel="noopener">🎓 Xem chứng chỉ</a>
+          <button class="btn" type="button" id="copyCert" data-url="{{ cert.url }}">🔗 Sao chép link chia sẻ</button>{% endif %}
+          <a class="btn" href="{{ course_url }}">Về khóa học</a>
+        </div>
+        <p class="congrats__wish">Chúc bạn tiếp tục gặt hái nhiều thành công!</p>
+      </div>
+
+    {% elif state == "processing" %}
+      <div class="ic">⏳</div><h2>Đã ghi nhận yêu cầu cấp chứng chỉ</h2>
+      <div class="grade">Điểm: {{ percent }}% · Đã xác thực danh tính{% if verified_name %}: {{ verified_name }}{% endif %}</div>
+      <p>Hệ thống đang cấp chứng chỉ cho bạn. Chứng chỉ sẽ hiện trong tab Tiến độ của khóa học và trên trang học viên.</p>
+      <p style="font-size:13px">Nếu sau vài phút vẫn chưa có, có thể khóa học chưa được CUSC kích hoạt mẫu chứng chỉ, vui lòng liên hệ CUSC.</p>
+      <div class="btns">
+        <a class="btn btn-primary" href="?khoa={{ course_key|urlencode }}">Kiểm tra lại</a>
+        <a class="btn" href="{{ course_url }}">Về khóa học</a>
+      </div>
+    {% endif %}
+    </div>
+  </main>
+  {% include "cusc_idv/_site_footer.html" %}
+{% if state == "issued" %}
+<script>
+(function () {
+  var b = document.getElementById('copyCert');
+  if (b) b.addEventListener('click', function () {
+    var url = new URL(b.getAttribute('data-url'), window.location.href).href;
+    var done = function () { b.textContent = '✅ Đã sao chép link'; };
+    if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(url).then(done); }
+    else { var t = document.createElement('textarea'); t.value = url; document.body.appendChild(t); t.select();
+           try { document.execCommand('copy'); done(); } catch (e) { window.prompt('Link chứng chỉ:', url); } t.remove(); }
+  });
+  {% if congrats_first %}
+  /* Phao giay chuc mung - chi hien LAN DAU xem sau khi duoc cap */
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100';
+  document.body.appendChild(cv);
+  var W, H, colors = ['#9D0054', '#0b4f9c', '#16b37b', '#f5b301', '#0e7fa3', '#ef4444'], ps = [];
+  function size() { W = cv.width = window.innerWidth; H = cv.height = window.innerHeight; }
+  size(); window.addEventListener('resize', size);
+  for (var i = 0; i < 180; i++) ps.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.6,
+    w: 6 + Math.random() * 6, h: 8 + Math.random() * 8, vy: 2 + Math.random() * 3.5, vx: -1.5 + Math.random() * 3,
+    r: Math.random() * Math.PI, vr: -0.2 + Math.random() * 0.4, c: colors[i % colors.length] });
+  var start = performance.now();
+  (function tick(t) {
+    ctx.clearRect(0, 0, W, H);
+    var alive = false;
+    ps.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      if (p.y < H + 20) alive = true;
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c;
+      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); ctx.restore();
+    });
+    if (alive && t - start < 7000) requestAnimationFrame(tick); else cv.remove();
+  })(start);
+  {% endif %}
+})();
+</script>
+{% endif %}
+</body>
+</html>
